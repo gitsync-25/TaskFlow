@@ -1,52 +1,263 @@
 # TaskFlow – Smart Task Management System
 
-TaskFlow is a MERN stack (MongoDB, Express, React, Node.js) task management web application.
+TaskFlow is a full-stack **MERN** (MongoDB, Express, React, Node.js) task management web application featuring a clean, modern dark-themed SaaS dashboard. It allows users to create, view, filter, update, and delete tasks persisted in **MongoDB Atlas**.
 
-> **Current Stage:** Project setup only (backend MVC skeleton + frontend React & Vite skeleton). MongoDB configuration and application features will be added in upcoming steps.
+---
 
-## Project Structure
+## 1. Problem Statement
+
+Managing tasks across scattered notes, plain lists, or spreadsheets makes it difficult to track priorities and current progress at a glance. Beginners and small teams need a lightweight, structured workspace where tasks have clear statuses (`Pending`, `In Progress`, `Completed`), priority levels (`Low`, `Medium`, `High`), automatic timestamps, and reliable cloud persistence—without unnecessary complexity.
+
+TaskFlow solves this by pairing a structured **MVC Express + Mongoose REST API** with a responsive **React + Vite dark-mode dashboard** that updates task statistics and task lists in real time.
+
+---
+
+## 2. Features Currently Implemented
+
+- **Live Task Overview Dashboard:**
+  - Displays real-time summary cards for **Total Tasks**, **Pending**, **In Progress**, and **Completed** tasks calculated directly from fetched database records.
+  - Displays a **Recent Tasks** section showing the 5 latest tasks with quick navigation to the full list.
+- **All Tasks Directory & Filtering:**
+  - Dedicated **All Tasks** view with interactive status filter pills (`All`, `Pending`, `In Progress`, `Completed`).
+- **Full CRUD Task Operations (MongoDB Atlas):**
+  - **Create:** Add new tasks via the **Add Task** modal (`POST /api/tasks`) with client-side empty-title guard, server-side Mongoose validation, loading state (`Saving...`), and inline error handling.
+  - **Read:** Automatically fetches all tasks on initial load (`GET /api/tasks`, sorted newest first) with a loading spinner and a retryable error banner if the backend is unreachable.
+  - **Update:** Edit any task's title, description, priority, and status via the **Edit Task** modal (`PUT /api/tasks/:id`) with Mongoose update validators enabled.
+  - **Delete:** Delete any task (`DELETE /api/tasks/:id`) after confirming in a dedicated **Delete Task** confirmation modal.
+- **Responsive Dark-Theme UI:**
+  - Dark charcoal (`#18191B`) workspace, near-black (`#101113`) sticky desktop sidebar / collapsible mobile drawer, and dark grey (`#242629`) cards and modals.
+  - Desktop table layout and mobile stacked card layout with color-coded status and priority badges.
+
+---
+
+## 3. Technologies Used
+
+### Backend
+- **Node.js** — JavaScript runtime (`v22.20.0` locally)
+- **Express** (`^5.3.0`) — Web framework and REST API routing
+- **Mongoose** (`^9.13.4`) — MongoDB object modeling, schema validation, and timestamps
+- **MongoDB Atlas** — Managed cloud MongoDB database
+- **dotenv** (`^18.0.10`) — Environment variable loading from `.env`
+- **cors** (`^2.8.6`) — Cross-Origin Resource Sharing middleware
+- **nodemon** (`^3.1.14`, dev) — Automatic backend server restarts during development
+
+### Frontend
+- **React** (`^19.3.1`) & **React DOM** (`^19.3.1`) — Component-based UI
+- **Vite** (`^8.4.0`) & `@vitejs/plugin-react` (`^6.3.0`) — Fast dev server and bundler
+- **Axios** (`^1.22.0`) — Configured HTTP client for backend API requests
+- **Custom CSS + Inline SVG Icons** — Responsive dark-theme styling without extra UI/icon library dependencies
+- **Oxlint** (`^1.94.0`, dev) — Fast frontend linting
+
+---
+
+## 4. Architecture & Folder Structure
+
+TaskFlow uses a decoupled client-server architecture:
+- **Backend** follows the **MVC (Model–View–Controller)** pattern (with Express JSON responses serving as the API layer).
+- **Frontend** separates API communication (`src/api`), reusable UI components (`src/components`), and page views (`src/pages`).
 
 ```text
 TaskFlow/
 ├── .gitignore
 ├── README.md
-├── backend/                  # Node.js + Express backend (MVC pattern)
-│   ├── config/               # App and database configuration (to be added)
-│   ├── controllers/          # Request handling logic
-│   ├── middleware/           # Custom Express middleware (auth, errors, etc.)
-│   ├── models/               # Data schemas / models
-│   ├── routes/               # API route definitions
-│   ├── .env                  # Local environment variables (gitignored)
-│   ├── .env.example          # Example environment variables template
+├── backend/
+│   ├── config/
+│   │   └── db.js                   # Mongoose connection helper using MONGO_URI
+│   ├── controllers/
+│   │   └── taskController.js       # Async CRUD handlers + ObjectId/validation error handling
+│   ├── middleware/                 # Reserved for future Express middleware (.gitkeep)
+│   ├── models/
+│   │   └── Task.js                 # Mongoose Task schema (title, description, priority, status, timestamps)
+│   ├── routes/
+│   │   └── taskRoutes.js           # Express Router mapping /api/tasks endpoints
+│   ├── .env                        # Local environment secrets (gitignored)
+│   ├── .env.example                # Safe environment variable template
 │   ├── package.json
-│   └── server.js             # Express server entry point
-└── frontend/                 # React + Vite frontend
-    ├── public/               # Static public assets
+│   └── server.js                   # Express app setup, CORS, JSON parser, MongoDB connect & listen
+└── frontend/
+    ├── public/
+    │   ├── favicon.svg
+    │   └── icons.svg
     ├── src/
-    │   ├── api/              # Backend API request helpers
-    │   ├── assets/           # Images and media assets
-    │   ├── components/       # Reusable UI components
-    │   ├── pages/            # Page-level views
-    │   ├── App.jsx           # Root React component
-    │   └── main.jsx          # React entry point
+    │   ├── api/
+    │   │   ├── axios.js            # Axios instance (baseURL: http://localhost:5000/api)
+    │   │   └── taskService.js      # getTasks, getTaskById, createTask, updateTask, deleteTask
+    │   ├── assets/
+    │   ├── components/
+    │   │   ├── AddTaskModal.jsx    # Shared modal for creating and editing tasks
+    │   │   ├── DeleteTaskModal.jsx # Confirmation modal before deleting a task
+    │   │   ├── Icons.jsx           # Lightweight inline SVG icons
+    │   │   ├── Sidebar.jsx         # Responsive navigation sidebar (desktop + mobile drawer)
+    │   │   ├── StatCard.jsx        # Reusable KPI statistic card
+    │   │   ├── StatusBadge.jsx     # StatusBadge and PriorityBadge components
+    │   │   └── TaskList.jsx        # Desktop table + mobile card list with Edit/Delete actions
+    │   ├── pages/
+    │   │   ├── AllTasks.jsx        # Full task directory with status filter pills
+    │   │   └── Dashboard.jsx       # Welcome header, 4 stat cards, and Recent Tasks section
+    │   ├── App.css                 # Dark-theme layout, components, and responsive styles
+    │   ├── App.jsx                 # Root state, initial fetch, modal & page coordination
+    │   ├── index.css               # Dark-theme CSS variables and base typography
+    │   └── main.jsx                # React root entry point
+    ├── .oxlintrc.json
     ├── index.html
     ├── package.json
     └── vite.config.js
 ```
 
-## Getting Started
+---
 
-### 1. Run the Backend
+## 5. MongoDB Atlas Configuration
+
+1. Sign in or create a free account at [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. Create a free **M0** cluster.
+3. Under **Database Access**, create a database user with a username and password (if your password includes special characters like `@`, `:`, or `/`, URL-encode them).
+4. Under **Network Access**, add your current IP address (or `0.0.0.0/0` for local learning/testing).
+5. Click **Connect → Drivers** on your cluster and copy the connection string.
+6. Paste it into `backend/.env` as `MONGO_URI` (see [Environment Variables](#8-environment-variables)).
+
+---
+
+## 6. Backend Installation & Setup
+
+1. Open a terminal and navigate to the `backend` folder:
+   ```bash
+   cd backend
+   ```
+2. Install backend dependencies (`express`, `mongoose`, `cors`, `dotenv`, `nodemon`):
+   ```bash
+   npm install
+   ```
+3. Create `backend/.env` (if not already present) and add your `PORT` and `MONGO_URI` values using the template below.
+
+---
+
+## 7. Frontend Installation & Setup
+
+1. Open a terminal and navigate to the `frontend` folder:
+   ```bash
+   cd frontend
+   ```
+2. Install frontend dependencies (`react`, `react-dom`, `axios`, `vite`, `oxlint`):
+   ```bash
+   npm install
+   ```
+
+---
+
+## 8. Environment Variables
+
+Create a `backend/.env` file with the following variables (replace placeholders with your own values):
+
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<db_username>:<db_password>@<cluster-address>/<database-name>?retryWrites=true&w=majority
+```
+
+> **Security Note:** Never commit `backend/.env` or share your real MongoDB password. The root `.gitignore` already excludes `.env` files from Git.
+
+---
+
+## 9. API Endpoints
+
+Base URL: `http://localhost:5000`
+
+| Method | Endpoint | Description | Success Status |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | API health check (`{"message": "TaskFlow API is running"}`) | `200 OK` |
+| `POST` | `/api/tasks` | Create a new task (`title` required; `description`, `priority`, `status` optional) | `201 Created` |
+| `GET` | `/api/tasks` | Fetch all tasks sorted by newest (`createdAt` descending) | `200 OK` |
+| `GET` | `/api/tasks/:id` | Fetch a single task by MongoDB ObjectId *(available in API & `taskService.js`)* | `200 OK` |
+| `PUT` | `/api/tasks/:id` | Update `title`, `description`, `priority`, and/or `status` with schema validators | `200 OK` |
+| `DELETE` | `/api/tasks/:id` | Delete a task by MongoDB ObjectId | `200 OK` |
+
+Validation errors or malformed ObjectIds return HTTP `400`, missing tasks return HTTP `404`, and unexpected server errors return HTTP `500` without leaking internal error details to the client.
+
+---
+
+## 10. How to Run the Application Locally
+
+Run the backend and frontend in two separate terminals from the `TaskFlow` root directory:
+
+### Terminal 1 — Start the Backend Server
 ```bash
 cd backend
 npm run dev
 ```
-The Express server starts on `http://localhost:5000` (configured via `PORT` in `backend/.env`).
+You should see:
+```text
+MongoDB connected: <your-cluster-host>
+Server running on port 5000
+```
 
-### 2. Run the Frontend
-In a separate terminal:
+### Terminal 2 — Start the Frontend Dev Server
 ```bash
 cd frontend
 npm run dev
 ```
-Vite will print the local development URL (typically `http://localhost:5173`).
+Open the local Vite URL shown in the terminal (typically `http://localhost:5173`) in your browser.
+
+---
+
+## 11. Testing Performed & Known Limitations
+
+### Verification & Checks Performed
+- **Backend Syntax Verification:** Ran `node --check` on `server.js`, `config/db.js`, `models/Task.js`, `controllers/taskController.js`, and `routes/taskRoutes.js` — all exited with code `0`.
+- **Backend Server & Database Connection:** Verified `nodemon server.js` connects to MongoDB Atlas before starting the Express server on port `5000`.
+- **Frontend Linting:** Ran `npm --prefix frontend run lint` (`oxlint`) — passed with **0 warnings and 0 errors** across 14 files.
+- **Frontend Production Build:** Ran `npm --prefix frontend run build` (`vite build`) — succeeded cleanly (**87 modules transformed**).
+
+### Known Limitations
+- **No Automated Test Suite Yet:** `backend/package.json` still has the default placeholder `"test"` script, and no automated unit, API integration, or end-to-end browser tests have been added yet.
+- **No Authentication / Multi-User Support:** Tasks belong to a single shared workspace; `backend/middleware/` is currently an empty placeholder for future auth/error middleware.
+- **Hardcoded API Base URL in Frontend:** `frontend/src/api/axios.js` currently targets `http://localhost:5000/api` directly rather than reading a `VITE_API_URL` environment variable.
+- **Limited Querying Features:** Keyword search, priority filters, sorting controls, and due dates are not yet implemented.
+- **Single-Task View Not Wired in UI:** `GET /api/tasks/:id` (`getTaskById`) is implemented in the backend and `taskService.js`, while the UI currently loads all tasks and edits items directly from state.
+
+---
+
+## 12. Screenshots / Demo
+
+> **Placeholder:** Add screenshots or a short screen recording of your running app here once captured.
+
+- `[Screenshot Placeholder: TaskFlow Dark-Theme Dashboard (Desktop)]`
+- `[Screenshot Placeholder: All Tasks View with Status Filters]`
+- `[Screenshot Placeholder: Add / Edit Task Modal]`
+- `[Screenshot Placeholder: Delete Task Confirmation Modal]`
+- `[Screenshot Placeholder: Mobile Responsive Layout]`
+
+---
+
+## 13. AI Development Experience (Code0 vs. Other AI Tools)
+
+Working inside **Code0** differs significantly from using standalone browser-based AI chat tools:
+
+- **Other AI Tools (Standalone Chat Assistants):** Typically require copying and pasting files back and forth, often lack visibility into the full repository structure, and can suggest code that conflicts with installed package versions, CSS variables, or existing API response shapes.
+- **Code0 (Workspace-Integrated Agentic Environment):** Operates directly inside the `TaskFlow` workspace, inspects existing files before making changes, applies incremental edits across backend and frontend folders, and runs real verification commands (`node --check`, `oxlint`, `vite build`) immediately after changes so mismatches (such as MongoDB `_id` vs. `id` or `oxlint` React hook warnings) are caught and fixed on the spot.
+
+*(Add your own personal reflection here on what you learned while building TaskFlow incrementally.)*
+
+---
+
+## 14. Code0 Activities & Independent Verification
+
+> **Note:** Replace the placeholders below with the actual Code0 activities from your development log and the independent checks you personally ran to verify each outcome.
+
+### Activity 1 — `[PLACEHOLDER — Code0 Activity Title, e.g., Project Setup & MVC Scaffolding]`
+- **What was done:** `[PLACEHOLDER — Describe the Code0 prompt/task performed]`
+- **Independent verification:** `[PLACEHOLDER — e.g., Inspected directory tree, checked package.json files, ran npm run dev]`
+- **Outcome:** `[PLACEHOLDER — Result observed]`
+
+### Activity 2 — `[PLACEHOLDER — Code0 Activity Title, e.g., MongoDB Atlas & Backend CRUD API]`
+- **What was done:** `[PLACEHOLDER — Describe the Code0 prompt/task performed]`
+- **Independent verification:** `[PLACEHOLDER — e.g., Verified terminal "MongoDB connected" log, tested endpoints or ran node --check]`
+- **Outcome:** `[PLACEHOLDER — Result observed]`
+
+### Activity 3 — `[PLACEHOLDER — Code0 Activity Title, e.g., React Dashboard & Axios API Integration]`
+- **What was done:** `[PLACEHOLDER — Describe the Code0 prompt/task performed]`
+- **Independent verification:** `[PLACEHOLDER — e.g., Created/edited/deleted tasks in the browser, checked MongoDB Atlas collection, ran npm run lint & npm run build]`
+- **Outcome:** `[PLACEHOLDER — Result observed]`
+
+### Activity 4 — `[PLACEHOLDER — Code0 Activity Title, e.g., Dark Theme CSS Upgrade]`
+- **What was done:** `[PLACEHOLDER — Describe the Code0 prompt/task performed]`
+- **Independent verification:** `[PLACEHOLDER — e.g., Verified visual contrast across desktop & mobile views, ran npm run lint & npm run build]`
+- **Outcome:** `[PLACEHOLDER — Result observed]`
