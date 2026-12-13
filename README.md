@@ -215,15 +215,16 @@ Open the local Vite URL shown in the terminal (typically `http://localhost:5173`
 
 ---
 
-## 12. Screenshots / Demo
+## 12. Application Screenshots
 
-> **Placeholder:** Add screenshots or a short screen recording of your running app here once captured.
+### 1. Dashboard – Overview of tasks and status statistics.
+![Dashboard – Overview of tasks and status statistics](screenshots/dashboard.png)
 
-- `[Screenshot Placeholder: TaskFlow Dark-Theme Dashboard (Desktop)]`
-- `[Screenshot Placeholder: All Tasks View with Status Filters]`
-- `[Screenshot Placeholder: Add / Edit Task Modal]`
-- `[Screenshot Placeholder: Delete Task Confirmation Modal]`
-- `[Screenshot Placeholder: Mobile Responsive Layout]`
+### 2. All Tasks – Task listing with status filters and CRUD actions.
+![All Tasks – Task listing with status filters and CRUD actions](screenshots/all-tasks.png)
+
+### 3. Add Task – Form for creating a new task.
+![Add Task – Form for creating a new task](screenshots/add-task.png)
 
 ---
 
