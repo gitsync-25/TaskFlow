@@ -230,12 +230,22 @@ Open the local Vite URL shown in the terminal (typically `http://localhost:5173`
 
 ## 13. AI Development Experience (Code0 vs. Other AI Tools)
 
-Working inside **Code0** differs significantly from using standalone browser-based AI chat tools:
+1. **Code0 Installation and Configuration:**
+   - **Code0** was installed and configured in VS Code with an OpenRouter setup for the `TaskFlow` workspace.
 
-- **Other AI Tools (Standalone Chat Assistants):** Typically require copying and pasting files back and forth, often lack visibility into the full repository structure, and can suggest code that conflicts with installed package versions, CSS variables, or existing API response shapes.
-- **Code0 (Workspace-Integrated Agentic Environment):** Operates directly inside the `TaskFlow` workspace, inspects existing files before making changes, applies incremental edits across backend and frontend folders, and runs real verification commands (`node --check`, `oxlint`, `vite build`) immediately after changes so mismatches (such as MongoDB `_id` vs. `id` or `oxlint` React hook warnings) are caught and fixed on the spot.
+2. **Quota Limitation Preventing Code0 Development:**
+   - The free OpenRouter quota configured for Code0 was exhausted before it could be used for substantial development work. As a result, Code0 did not inspect files, edit code, run tests, fix bugs, or complete development activities in this project.
+   - Accordingly, the requested **3–5 Code0 development activities** could not honestly be documented because they were not completed with Code0 (Section 14 remains unfulfilled placeholders).
 
-*(Add your own personal reflection here on what you learned while building TaskFlow incrementally.)*
+3. **Actual Use of Google Antigravity:**
+   - Most of the project implementation, debugging, frontend/backend integration (Express MVC API, Mongoose + MongoDB Atlas connection, React dashboard UI, Axios API wiring, and dark-theme CSS styling), and verification assistance was performed using **Google Antigravity**.
+
+4. **Independent Manual Verification:**
+   - All features and integrations were independently verified through:
+     - **Browser-based CRUD testing:** Manually creating, viewing, filtering, editing, and deleting tasks in the React UI and confirming live dashboard count updates.
+     - **MongoDB integration checks:** Verifying the backend connected to MongoDB Atlas on startup and persisted task documents.
+     - **Frontend linting:** Running `npm run lint` (`oxlint`) with 0 warnings and 0 errors.
+     - **Production build:** Running `npm run build` (`vite build`) to verify clean production bundling.
 
 ---
 
